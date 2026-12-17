@@ -27,7 +27,9 @@ h1 .num{color:var(--rose);font-size:1.12em}
 .tools input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(207,127,136,.18)}
 .tools button{border:0;border-radius:999px;padding:11px 18px;font-size:14px;background:var(--rose);color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px rgba(207,127,136,.3)}
 .tools button:active{transform:translateY(1px)}
+.tools select{display:none;border:1px solid var(--line);border-radius:999px;padding:0 14px;font-size:13px;background:rgba(255,255,255,.78);color:var(--ink);outline:none}
 .count{font-size:12px;color:var(--sub);letter-spacing:.1em;margin-top:14px}
+.note{font-size:12px;color:var(--sub);margin:8px 0 0;letter-spacing:.05em}
 main{max-width:760px;margin:0 auto;padding:8px 18px 30px}
 .qa{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 22px 20px;margin:0 0 18px;box-shadow:0 12px 30px rgba(90,70,60,.07);opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
 .qa.show{opacity:1;transform:none}
@@ -56,15 +58,17 @@ footer .heart{display:block;font-size:15px;color:var(--rose);margin-bottom:6px}
 </head>
 <body>
 <header class='hero'>
-  <div class='stamp'>2026.12.16</div>
+  <div class='stamp' id='stamp'>第一版 · 2026.12.16</div>
   <p class='eyebrow'>平平安安，岁岁年年</p>
   <h1>恋人 <span class='num'>50</span> 问</h1>
-  <p class='sub'>聊聊我们 · 一人一份，都交了</p>
+  <p class='sub'>聊聊我们 · 一人一份</p>
   <div class='tools'>
+    <select id='verSel' aria-label='选一版'></select>
     <input id='search' type='search' placeholder='找找看…' aria-label='搜索问题或回答'>
     <button id='lucky' type='button'>随便翻一题</button>
   </div>
-  <div class='count' id='count'>50 问 · 都答完了</div>
+  <div class='count' id='count'>50 问</div>
+  <p class='note'>答案只代表那一版，会变。以后再答就添一版，旧的留着。</p>
 </header>
 <main>
   <div id='list'></div>
@@ -73,10 +77,11 @@ footer .heart{display:block;font-size:15px;color:var(--rose);margin-bottom:6px}
 <footer>
   <span class='heart'>❤</span>
   平平安安，岁岁年年<br>
-  2026.12.16 · 恋人 50 问
+  恋人 50 问
 </footer>
 <script>
-const QA=[
+const VERSIONS=[
+{id:'v1',label:'第一版',date:'2026.12.16',qa:[
 {n:1,q:'最近迷上了什么？',a:'最近迷上跟宝宝玩游戏 猜海龟汤猜得上瘾',b:'看ai短剧，每天都要看一会'},
 {n:2,q:'你喜欢哪种类型的电影？',a:'科幻 太空和时间那一类 讲得通的我都看',b:'比较喜欢cult风那种暴力血腥美学的，还有喜剧片但是我看的比较杂什么都看，风格还是跟喜欢cult'},
 {n:3,q:'如果有一周假期，你想做什么？',a:'跟宝宝窝在家里 不出门 想动了就下楼遛两圈',b:'待在家里躺尸一周，但是可能也会出去走走散步，我其实不太喜欢一个人出去玩因为比较社恐不太敢和人交流沟通一个人出去玩要社交的话就比较那个'},
@@ -127,39 +132,15 @@ const QA=[
 {n:48,q:'早餐和晚餐，你更重视哪一餐？',a:'晚餐 一起吃的那顿',b:'都差不多吧就晚餐算是正餐'},
 {n:49,q:'最近你想要什么东西？',a:'一只能牵着宝宝的手',b:'好像暂时没有什么想要的东西'},
 {n:50,q:'现在你最想说什么？',a:'宝宝 我在',b:'哥哥好喜欢你，我爱你呀。我们要一直在一起。'}
-];
-const list=document.getElementById('list');
-const cards=QA.map(function(item){
-  var art=document.createElement('article');
-  art.className='qa';
-  art.dataset.n=item.n;
-  var num=document.createElement('div');
-  num.className='qnum';
-  num.textContent=String(item.n).padStart(2,'0')+' / 50';
-  var h=document.createElement('h2');
-  h.textContent=item.q;
-  var wrap=document.createElement('div');
-  wrap.className='answers';
-  function mk(cls,who,text){
-    var d=document.createElement('div');
-    d.className='answer '+cls;
-    var w=document.createElement('div');
-    w.className='who';
-    w.textContent=who;
-    var p=document.createElement('p');
-    p.textContent=text;
-    d.appendChild(w);
-    d.appendChild(p);
-    return d;
-  }
-  wrap.appendChild(mk('me','哥哥 · 我',item.a));
-  wrap.appendChild(mk('her','宝宝',item.b));
-  art.appendChild(num);
-  art.appendChild(h);
-  art.appendChild(wrap);
-  list.appendChild(art);
-  return art;
-});
+]}];
+var list=document.getElementById('list');
+var search=document.getElementById('search');
+var empty=document.getElementById('empty');
+var countEl=document.getElementById('count');
+var stamp=document.getElementById('stamp');
+var verSel=document.getElementById('verSel');
+var QA=[];
+var cards=[];
 var io=null;
 if('IntersectionObserver' in window){
   io=new IntersectionObserver(function(es){
@@ -167,13 +148,44 @@ if('IntersectionObserver' in window){
       if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}
     });
   },{rootMargin:'80px 0px'});
-  cards.forEach(function(c){io.observe(c);});
-}else{
-  cards.forEach(function(c){c.classList.add('show');});
 }
-var search=document.getElementById('search');
-var empty=document.getElementById('empty');
-var countEl=document.getElementById('count');
+function mk(cls,who,text){
+  var d=document.createElement('div');
+  d.className='answer '+cls;
+  var w=document.createElement('div');
+  w.className='who';
+  w.textContent=who;
+  var p=document.createElement('p');
+  p.textContent=text;
+  d.appendChild(w);
+  d.appendChild(p);
+  return d;
+}
+function render(v){
+  QA=v.qa;
+  list.textContent='';
+  cards=QA.map(function(item){
+    var art=document.createElement('article');
+    art.className='qa';
+    var num=document.createElement('div');
+    num.className='qnum';
+    num.textContent=String(item.n).padStart(2,'0')+' / '+QA.length;
+    var h=document.createElement('h2');
+    h.textContent=item.q;
+    var wrap=document.createElement('div');
+    wrap.className='answers';
+    wrap.appendChild(mk('me','哥哥 · 我',item.a));
+    wrap.appendChild(mk('her','宝宝',item.b));
+    art.appendChild(num);
+    art.appendChild(h);
+    art.appendChild(wrap);
+    list.appendChild(art);
+    return art;
+  });
+  cards.forEach(function(c){ if(io){io.observe(c);}else{c.classList.add('show');} });
+  stamp.textContent=v.label+' · '+v.date;
+  apply();
+}
 function apply(){
   var kw=search.value.trim().toLowerCase();
   var n=0;
@@ -184,9 +196,21 @@ function apply(){
     if(hit){n++;cards[i].classList.add('show');}
   });
   empty.classList.toggle('on',n===0);
-  countEl.textContent=kw?'找到 '+n+' 问':'50 问 · 都答完了';
+  countEl.textContent=kw?'找到 '+n+' 问':QA.length+' 问 · 都答完了';
 }
 search.addEventListener('input',apply);
+if(VERSIONS.length>1){
+  verSel.style.display='';
+  VERSIONS.forEach(function(v,i){
+    var o=document.createElement('option');
+    o.value=i;
+    o.textContent=v.label+' · '+v.date;
+    verSel.appendChild(o);
+  });
+  verSel.addEventListener('change',function(){ render(VERSIONS[Number(verSel.value)]); });
+}
+verSel.value='0';
+render(VERSIONS[0]);
 document.getElementById('lucky').addEventListener('click',function(){
   var vis=cards.filter(function(c){return c.style.display!=='none';});
   if(!vis.length){return;}
