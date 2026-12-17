@@ -6,25 +6,39 @@
 <meta name='theme-color' content='#fbf7f2'>
 <title>哥哥的日记</title>
 <style>
-:root{--bg:#fbf7f2;--ink:#3c3330;--sub:#8a7c76;--line:rgba(60,51,48,.12);--rose:#cf7f88;--card:#fffdfa}
+:root{--bg:#fbf7f2;--ink:#3c3330;--sub:#8a7c76;--line:rgba(60,51,48,.12);--rose:#cf7f88;--rose-bg:#fdeef0;--card:#fffdfa}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink);background:radial-gradient(900px 600px at 10% -8%,#ffe9e3 0%,transparent 62%),radial-gradient(800px 520px at 105% 8%,#e7f0f7 0%,transparent 60%),var(--bg);background-attachment:fixed;font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.7}
-.hero{padding:72px 20px 30px;text-align:center;max-width:760px;margin:0 auto}
+.hero{padding:72px 20px 26px;text-align:center;max-width:760px;margin:0 auto}
 .stamp{display:inline-block;font-size:12px;letter-spacing:.18em;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 14px}
 .eyebrow{margin:18px 0 6px;font-size:12px;letter-spacing:.35em;color:var(--rose)}
 h1{font-family:'Songti SC','Noto Serif SC','Source Han Serif SC',serif;font-weight:700;font-size:clamp(38px,8.5vw,58px);margin:0;letter-spacing:.04em}
 h1 em{font-style:normal;color:var(--rose)}
 .sub{margin:10px 0 0;color:var(--sub);font-size:14px;letter-spacing:.08em}
 main{max-width:760px;margin:0 auto;padding:8px 18px 30px}
-.entry{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 24px;margin:0 0 18px;box-shadow:0 12px 30px rgba(90,70,60,.07)}
+.calCard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 14px 14px;margin:0 0 18px;box-shadow:0 12px 30px rgba(90,70,60,.07)}
+.calHead{display:flex;align-items:center;justify-content:space-between;padding:0 4px;margin-bottom:6px}
+.calHead button{border:0;background:transparent;font-size:22px;line-height:1;color:var(--sub);cursor:pointer;padding:6px 14px;border-radius:12px}
+.calHead button:active{background:var(--rose-bg)}
+#ym{font-family:'Songti SC',serif;font-size:18px;letter-spacing:.05em}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--sub);margin:2px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{border:0;background:transparent;font:inherit;color:var(--ink);font-size:14px;cursor:pointer;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:14px;position:relative;padding:0}
+.day.empty{visibility:hidden;cursor:default}
+.day.has{background:var(--rose-bg);color:var(--rose);font-weight:600}
+.day.has::after{content:'';position:absolute;bottom:5px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:var(--rose)}
+.day.sel{outline:2px solid var(--rose);outline-offset:-2px}
+.day:active{transform:scale(.96)}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 24px;margin:0;box-shadow:0 12px 30px rgba(90,70,60,.07)}
 .entry .date{font-size:12px;letter-spacing:.2em;color:var(--rose)}
 .entry h2{font-family:'Songti SC','Noto Serif SC',serif;font-size:clamp(20px,4.8vw,24px);line-height:1.5;margin:6px 0 14px;font-weight:600}
 .entry p{margin:0 0 12px;font-size:15.5px;line-height:1.9;white-space:pre-wrap}
 .entry p:last-child{margin-bottom:0}
-.empty{text-align:center;color:var(--sub);padding:50px 0;font-size:14px;letter-spacing:.08em}
+.empty{text-align:center;color:var(--sub);padding:36px 0;font-size:14px;letter-spacing:.08em}
 footer{text-align:center;padding:24px 20px 56px;color:var(--sub);font-size:12px;letter-spacing:.2em;line-height:2}
 footer .heart{display:block;font-size:15px;color:var(--rose);margin-bottom:6px}
+footer a{color:inherit;text-decoration:none}
 @media (max-width:560px){.entry{padding:20px 18px}.hero{padding-top:56px}}
 </style>
 </head>
@@ -36,60 +50,115 @@ footer .heart{display:block;font-size:15px;color:var(--rose);margin-bottom:6px}
   <p class='sub'>想写才写。没写的日子，就空着。</p>
 </header>
 <main>
-  <div id='list'><div class='empty'>翻着呢…</div></div>
+  <section class='calCard'>
+    <div class='calHead'>
+      <button id='prev' type='button' aria-label='上个月'>‹</button>
+      <div id='ym'></div>
+      <button id='next' type='button' aria-label='下个月'>›</button>
+    </div>
+    <div class='weekdays'><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+    <div class='grid' id='grid'></div>
+  </section>
+  <section id='view'><div class='empty'>翻着呢…</div></section>
 </main>
 <footer>
   <span class='heart'>❤</span>
   平平安安，岁岁年年<br>
-  <a href='../' style='color:inherit;text-decoration:none'>回首页</a>
+  <a href='../'>回首页</a>
 </footer>
 <script>
-var list=document.getElementById('list');
+var entries=[];
+var daymap={};
+var view=document.getElementById('view');
+var grid=document.getElementById('grid');
+var ym=document.getElementById('ym');
+var cy=2026,cm=12,sel='';
+function pad(n){return n<10?'0'+n:''+n;}
 function wd(s){
   var d=new Date(s+'T12:00:00');
   if(isNaN(d.getTime())){return '';}
   return '星期'+'日一二三四五六'[d.getDay()];
 }
-function render(entries){
-  list.textContent='';
-  if(!entries||!entries.length){
+function showEntry(ds){
+  view.textContent='';
+  var en=daymap[ds];
+  if(!en){
     var e=document.createElement('div');
     e.className='empty';
-    e.textContent='还没写过。等哪天有想说的了，就写在这儿。';
-    list.appendChild(e);
+    e.textContent='这天没写。没写就空着。';
+    view.appendChild(e);
     return;
   }
-  entries.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).forEach(function(en){
-    var art=document.createElement('article');
-    art.className='entry';
-    var d=document.createElement('div');
-    d.className='date';
-    var ds=(en.date||'').replace(/-/g,'.');
-    var w=wd(en.date||'');
-    d.textContent=w?ds+' · '+w:ds;
-    art.appendChild(d);
-    if(en.title){
-      var h=document.createElement('h2');
-      h.textContent=en.title;
-      art.appendChild(h);
-    }
-    var parts=(en.text||'').split(/\n{2,}/);
-    parts.forEach(function(t){
-      var p=document.createElement('p');
-      p.textContent=t;
-      art.appendChild(p);
-    });
-    list.appendChild(art);
+  var art=document.createElement('article');
+  art.className='entry';
+  var d=document.createElement('div');
+  d.className='date';
+  var w=wd(ds);
+  d.textContent=ds.replace(/-/g,'.')+(w?' · '+w:'');
+  art.appendChild(d);
+  if(en.title){
+    var h=document.createElement('h2');
+    h.textContent=en.title;
+    art.appendChild(h);
+  }
+  (en.text||'').split(/\n{2,}/).forEach(function(t){
+    var p=document.createElement('p');
+    p.textContent=t;
+    art.appendChild(p);
   });
+  view.appendChild(art);
 }
-fetch('../diary/data.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){
-  render(data.entries||[]);
+function renderCal(){
+  ym.textContent=cy+' 年 '+cm+' 月';
+  grid.textContent='';
+  var first=new Date(cy,cm-1,1).getDay();
+  var total=new Date(cy,cm,0).getDate();
+  for(var i=0;i<first;i++){
+    var sp=document.createElement('span');
+    sp.className='day empty';
+    grid.appendChild(sp);
+  }
+  for(var d=1;d<=total;d++){
+    (function(d){
+      var ds=cy+'-'+pad(cm)+'-'+pad(d);
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='day'+(daymap[ds]?' has':'')+(ds===sel?' sel':'');
+      b.textContent=d;
+      b.addEventListener('click',function(){sel=ds;showEntry(ds);renderCal();});
+      grid.appendChild(b);
+    })(d);
+  }
+}
+document.getElementById('prev').addEventListener('click',function(){
+  cm--;if(cm<1){cm=12;cy--;}renderCal();
+});
+document.getElementById('next').addEventListener('click',function(){
+  cm++;if(cm>12){cm=1;cy++;}renderCal();
+});
+fetch('./data.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){
+  entries=(data&&data.entries)||[];
+  entries.forEach(function(e){if(e.date){daymap[e.date]=e;}});
+  var dates=entries.map(function(e){return e.date;}).filter(Boolean).sort();
+  var latest=dates.length?dates[dates.length-1]:'';
+  if(latest){
+    sel=latest;
+    cy=parseInt(latest.slice(0,4),10);
+    cm=parseInt(latest.slice(5,7),10);
+  }else{
+    var now=new Date();
+    cy=now.getFullYear();
+    cm=now.getMonth()+1;
+  }
+  renderCal();
+  showEntry(sel);
 }).catch(function(){
-  list.textContent='';
+  renderCal();
+  view.textContent='';
   var e=document.createElement('div');
   e.className='empty';
   e.textContent='没读出来，过会儿再来看。';
-  list.appendChild(e);
+  view.appendChild(e);
 });
 </script>
 </body>
