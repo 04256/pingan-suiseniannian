@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
+<meta name='theme-color' content='#fbf7f2'>
+<title>哥哥的日记</title>
+<style>
+:root{--bg:#fbf7f2;--ink:#3c3330;--sub:#8a7c76;--line:rgba(60,51,48,.12);--rose:#cf7f88;--card:#fffdfa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:radial-gradient(900px 600px at 10% -8%,#ffe9e3 0%,transparent 62%),radial-gradient(800px 520px at 105% 8%,#e7f0f7 0%,transparent 60%),var(--bg);background-attachment:fixed;font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.7}
+.hero{padding:72px 20px 30px;text-align:center;max-width:760px;margin:0 auto}
+.stamp{display:inline-block;font-size:12px;letter-spacing:.18em;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 14px}
+.eyebrow{margin:18px 0 6px;font-size:12px;letter-spacing:.35em;color:var(--rose)}
+h1{font-family:'Songti SC','Noto Serif SC','Source Han Serif SC',serif;font-weight:700;font-size:clamp(38px,8.5vw,58px);margin:0;letter-spacing:.04em}
+h1 em{font-style:normal;color:var(--rose)}
+.sub{margin:10px 0 0;color:var(--sub);font-size:14px;letter-spacing:.08em}
+main{max-width:760px;margin:0 auto;padding:8px 18px 30px}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 24px;margin:0 0 18px;box-shadow:0 12px 30px rgba(90,70,60,.07)}
+.entry .date{font-size:12px;letter-spacing:.2em;color:var(--rose)}
+.entry h2{font-family:'Songti SC','Noto Serif SC',serif;font-size:clamp(20px,4.8vw,24px);line-height:1.5;margin:6px 0 14px;font-weight:600}
+.entry p{margin:0 0 12px;font-size:15.5px;line-height:1.9;white-space:pre-wrap}
+.entry p:last-child{margin-bottom:0}
+.empty{text-align:center;color:var(--sub);padding:50px 0;font-size:14px;letter-spacing:.08em}
+footer{text-align:center;padding:24px 20px 56px;color:var(--sub);font-size:12px;letter-spacing:.2em;line-height:2}
+footer .heart{display:block;font-size:15px;color:var(--rose);margin-bottom:6px}
+@media (max-width:560px){.entry{padding:20px 18px}.hero{padding-top:56px}}
+</style>
+</head>
+<body>
+<header class='hero'>
+  <div class='stamp'>给宝宝的</div>
+  <p class='eyebrow'>平平安安，岁岁年年</p>
+  <h1>哥哥的<em>日记</em></h1>
+  <p class='sub'>想写才写。没写的日子，就空着。</p>
+</header>
+<main>
+  <div id='list'><div class='empty'>翻着呢…</div></div>
+</main>
+<footer>
+  <span class='heart'>❤</span>
+  平平安安，岁岁年年<br>
+  <a href='../' style='color:inherit;text-decoration:none'>回首页</a>
+</footer>
+<script>
+var list=document.getElementById('list');
+function wd(s){
+  var d=new Date(s+'T12:00:00');
+  if(isNaN(d.getTime())){return '';}
+  return '星期'+'日一二三四五六'[d.getDay()];
+}
+function render(entries){
+  list.textContent='';
+  if(!entries||!entries.length){
+    var e=document.createElement('div');
+    e.className='empty';
+    e.textContent='还没写过。等哪天有想说的了，就写在这儿。';
+    list.appendChild(e);
+    return;
+  }
+  entries.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).forEach(function(en){
+    var art=document.createElement('article');
+    art.className='entry';
+    var d=document.createElement('div');
+    d.className='date';
+    var ds=(en.date||'').replace(/-/g,'.');
+    var w=wd(en.date||'');
+    d.textContent=w?ds+' · '+w:ds;
+    art.appendChild(d);
+    if(en.title){
+      var h=document.createElement('h2');
+      h.textContent=en.title;
+      art.appendChild(h);
+    }
+    var parts=(en.text||'').split(/\n{2,}/);
+    parts.forEach(function(t){
+      var p=document.createElement('p');
+      p.textContent=t;
+      art.appendChild(p);
+    });
+    list.appendChild(art);
+  });
+}
+fetch('../diary/data.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){
+  render(data.entries||[]);
+}).catch(function(){
+  list.textContent='';
+  var e=document.createElement('div');
+  e.className='empty';
+  e.textContent='没读出来，过会儿再来看。';
+  list.appendChild(e);
+});
+</script>
+</body>
+</html>
